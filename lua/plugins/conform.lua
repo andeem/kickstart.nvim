@@ -1,9 +1,9 @@
 -- Autoformat
-vim.pack.add{ 'https://github.com/stevearc/conform.nvim' }
+vim.pack.add { 'https://github.com/stevearc/conform.nvim' }
 -- cmd = { 'ConformInfo' },
 --keys = {
 -- {
-vim.keymap.set('n', '<leader>f', function()
+vim.keymap.set({ 'n', 'v' }, '<leader>f', function()
   require('conform').format { async = true, lsp_format = 'fallback' }
 end, { desc = '[F]ormat buffer' })
 --'<leader>f',
