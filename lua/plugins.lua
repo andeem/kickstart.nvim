@@ -1,3 +1,4 @@
+require 'plugins.tokyonight'
 require 'plugins.sleuth'
 require 'plugins.gitsigns'
 require 'plugins.which-key'
