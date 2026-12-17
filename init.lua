@@ -1071,6 +1071,9 @@ require('lazy').setup({
         },
         org_todo_keywords = { 'TODO(t)', 'NEXT(n)', 'WAITING(w)', 'PROJECT(p)', '|', 'DONE(d)', 'CANCELLED(c)', 'PROJECT_DONE(o)' },
         org_hide_emphasis_markers = true,
+        org_use_property_inheritance = true,
+        org_agenda_hide_empty_blocks = true,
+        win_split_mode = { 'float', 0.9 },
         org_agenda_custom_commands = {
           n = {
             description = 'Seuraavat',
@@ -1078,6 +1081,140 @@ require('lazy').setup({
           },
         },
       }
+      -- Add project drawer and update agenda on buffer write
+      local config = require 'orgmode.config'
+      local group = vim.api.nvim_create_augroup('OrgProjectAgendas', { clear = true })
+
+      local function project_title(line)
+        local title = line:match '^%*+%s+PROJECT%s+(.+)$'
+        if not title then
+          return nil
+        end
+
+        return vim.trim(title):gsub('%s+:[%w_@#%%:]+:%s*$', '')
+      end
+
+      local function set_project_property(lines, heading_line, value)
+        if lines[heading_line + 1] == ':PROPERTIES:' then
+          local end_line = heading_line + 2
+
+          while end_line <= #lines and lines[end_line] ~= ':END:' and not lines[end_line]:match '^%*' do
+            if lines[end_line]:match '^:PROJECT:' then
+              lines[end_line] = ':PROJECT: ' .. value
+              return
+            end
+            end_line = end_line + 1
+          end
+
+          table.insert(lines, end_line, ':PROJECT: ' .. value)
+        else
+          table.insert(lines, heading_line + 1, ':END:')
+          table.insert(lines, heading_line + 1, ':PROJECT: ' .. value)
+          table.insert(lines, heading_line + 1, ':PROPERTIES:')
+        end
+      end
+
+      local function update_project_drawers(buf)
+        local original = vim.api.nvim_buf_get_lines(buf, 0, -1, false)
+        local lines = vim.deepcopy(original)
+
+        for i = #lines, 1, -1 do
+          local stars, state, title = lines[i]:match '^(%*+)%s+([^%s]+)%s+(.+)$'
+          if state and title and config:get_todo_keywords():find(state) then
+            title = vim.trim(title):gsub('%s+:[%w_@#%%:]+:%s*$', '')
+
+            if state == 'PROJECT' then
+              set_project_property(lines, i, title)
+            elseif #stars == 1 then
+              -- Top-level TODO states other than PROJECT are unassigned.
+              set_project_property(lines, i, 'NONE')
+            end
+          end
+        end
+
+        if not vim.deep_equal(lines, original) then
+          vim.api.nvim_buf_set_lines(buf, 0, -1, false, lines)
+        end
+      end
+
+      local function refresh_project_agenda(key, agenda_pattern, desc, base_command)
+        local patterns = config.org_agenda_files
+        if type(patterns) == 'string' then
+          patterns = { patterns }
+        end
+
+        local files, projects = {}, {}
+        for _, pattern in ipairs(patterns or {}) do
+          vim.list_extend(files, vim.fn.expand(pattern, false, true))
+        end
+
+        for _, file in ipairs(files) do
+          for _, line in ipairs(vim.fn.readfile(file)) do
+            local title = project_title(line)
+            if title and title ~= '' then
+              projects[title] = true
+            end
+          end
+        end
+
+        local types = {
+          {
+            type = 'tags_todo',
+            match = '+PROJECT="NONE"' .. agenda_pattern,
+            org_agenda_overriding_header = desc,
+          },
+        }
+
+        for _, title in ipairs(vim.tbl_keys(projects)) do
+          table.insert(types, {
+            type = 'tags_todo',
+            match = '+PROJECT="' .. title .. '"' .. agenda_pattern,
+            org_agenda_overriding_header = title,
+          })
+        end
+
+        local command = vim.deepcopy(base_command)
+
+        vim.list_extend(command.types, types)
+
+        local commands = vim.deepcopy(config.org_agenda_custom_commands or {})
+
+        commands[key] = command
+        config:extend { org_agenda_custom_commands = commands }
+      end
+
+      local custom_commands = config.org_agenda_custom_commands or {}
+      local waiting_agenda_key = 'o'
+      local waiting_agenda_pattern = '/WAITING'
+      local waiting_project_desc = 'Odottaa'
+
+      local waiting_base_command = vim.deepcopy(custom_commands[waiting_agenda_key] or { description = waiting_project_desc, types = {} })
+
+      local next_agenda_key = 'n'
+      local next_agenda_pattern = '/NEXT'
+      local next_project_desc = 'Seuraavat'
+
+      local next_base_command = vim.deepcopy(custom_commands[next_agenda_key] or { description = next_project_desc, types = {} })
+
+      vim.api.nvim_create_autocmd('BufWritePre', {
+        group = group,
+        pattern = '*.org',
+        callback = function(event)
+          update_project_drawers(event.buf)
+        end,
+      })
+
+      vim.api.nvim_create_autocmd('BufWritePost', {
+        group = group,
+        pattern = '*.org',
+        callback = function()
+          refresh_project_agenda(waiting_agenda_key, waiting_agenda_pattern, waiting_project_desc, waiting_base_command)
+          refresh_project_agenda(next_agenda_key, next_agenda_pattern, next_project_desc, next_base_command)
+        end,
+      })
+
+      refresh_project_agenda(waiting_agenda_key, waiting_agenda_pattern, waiting_project_desc, waiting_base_command)
+      refresh_project_agenda(next_agenda_key, next_agenda_pattern, next_project_desc, next_base_command)
 
       -- NOTE: If you are using nvim-treesitter with ~ensure_installed = "all"~ option
       -- add ~org~ to ignore_install
