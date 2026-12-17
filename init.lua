@@ -272,6 +272,16 @@ require('lazy').setup({
   --        end,
   --    }
   --
+  {
+    dir = '~/snowflake-nvim/',
+    build = ':SnowflakeInstall',
+    lazy = false,
+    opts = {},
+    keys = {
+      { 'sfr', ':SnowflakeRun<CR>', desc = 'Run query under cursor' },
+      { 'sfud', ':SnowflakeUse database ', desc = 'Use database <name>' },
+    },
+  },
   -- Here is a more advanced example where we pass configuration
   -- options to `gitsigns.nvim`.
   --
@@ -785,7 +795,7 @@ require('lazy').setup({
           return nil
         else
           return {
-            timeout_ms = 500,
+            timeout_ms = 20000,
             lsp_format = 'fallback',
           }
         end
@@ -797,8 +807,30 @@ require('lazy').setup({
         --
         -- You can use 'stop_after_first' to run the first available formatter from the list
         -- javascript = { "prettierd", "prettier", stop_after_first = true },
+        sql = { 'sqlfluff' },
       },
     },
+  },
+
+  {
+    'mfussenegger/nvim-lint',
+    config = function()
+      local lint = require 'lint'
+
+      lint.linters_by_ft.sql = { 'sqlfluff' }
+
+      -- Remove the built-in ANSI dialect override so SQLFluff reads
+      -- the dialect from your .sqlfluff config.
+      lint.linters.sqlfluff.args = { 'lint', '--format=json' }
+
+      vim.api.nvim_create_autocmd('BufWritePost', {
+        callback = function(args)
+          if vim.bo[args.buf].filetype == 'sql' then
+            lint.try_lint 'sqlfluff'
+          end
+        end,
+      })
+    end,
   },
 
   { -- Autocompletion
@@ -879,8 +911,12 @@ require('lazy').setup({
 
       sources = {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
+        per_filetype = {
+          sql = { 'snippets', 'snowflake', 'buffer' },
+        },
         providers = {
           lazydev = { module = 'lazydev.integrations.blink', score_offset = 100 },
+          snowflake = { name = 'Snowflake', module = 'snowflake.completion.blink' },
         },
       },
 
@@ -959,6 +995,26 @@ require('lazy').setup({
       ---@diagnostic disable-next-line: duplicate-set-field
       statusline.section_location = function()
         return '%2l:%-2v'
+      end
+      local fileinfo = statusline.section_fileinfo
+
+      local filetypes = {
+        sql = true,
+        python = true,
+      }
+
+      statusline.section_fileinfo = function(args)
+        local snowflake = package.loaded['snowflake']
+
+        if snowflake and filetypes[vim.bo.filetype] then
+          local status = snowflake.statusline()
+
+          if status and status ~= '' then
+            return status .. ' ' .. fileinfo(args)
+          end
+        end
+
+        return fileinfo(args)
       end
 
       -- ... and there is more!
