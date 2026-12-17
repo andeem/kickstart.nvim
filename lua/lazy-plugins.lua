@@ -579,135 +579,138 @@ require('lazy').setup({
   -- Highlight todo, notes, etc in comments
   --{ 'folke/todo-comments.nvim', event = 'VimEnter', dependencies = { 'nvim-lua/plenary.nvim' }, opts = { signs = false } },
 
-  { -- Collection of various small independent plugins/modules
-    'echasnovski/mini.nvim',
-    config = function()
-      -- Better Around/Inside textobjects
-      --
-      -- Examples:
-      --  - va)  - [V]isually select [A]round [)]paren
-      --  - yinq - [Y]ank [I]nside [N]ext [Q]uote
-      --  - ci'  - [C]hange [I]nside [']quote
-      require('mini.ai').setup { n_lines = 500 }
+  --  { -- Collection of various small independent plugins/modules
+  --    'echasnovski/mini.nvim',
+  --    config = function()
+  --      -- Better Around/Inside textobjects
+  --      --
+  --      -- Examples:
+  --      --  - va)  - [V]isually select [A]round [)]paren
+  --      --  - yinq - [Y]ank [I]nside [N]ext [Q]uote
+  --      --  - ci'  - [C]hange [I]nside [']quote
+  --      require('mini.ai').setup { n_lines = 500 }
+  --
+  --      -- Add/delete/replace surroundings (brackets, quotes, etc.)
+  --      --
+  --      -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
+  --      -- - sd'   - [S]urround [D]elete [']quotes
+  --      -- - sr)'  - [S]urround [R]eplace [)] [']
+  --      require('mini.surround').setup()
+  --
+  --      -- Simple and easy statusline.
+  --      --  You could remove this setup call if you don't like it,
+  --      --  and try some other statusline plugin
+  --      local statusline = require 'mini.statusline'
+  --      -- set use_icons to true if you have a Nerd Font
+  --      statusline.setup { use_icons = vim.g.have_nerd_font }
+  --
+  --      -- You can configure sections in the statusline by overriding their
+  --      -- default behavior. For example, here we set the section for
+  --      -- cursor location to LINE:COLUMN
+  --      ---@diagnostic disable-next-line: duplicate-set-field
+  --      statusline.section_location = function()
+  --        return '%2l:%-2v'
+  --      end
+  --
+  --      -- ... and there is more!
+  --      --  Check out: https://github.com/echasnovski/mini.nvim
+  --    end,
+  --  },
+  --  { -- Highlight, edit, and navigate code
+  --    'nvim-treesitter/nvim-treesitter',
+  --    branch = 'main',
+  --    build = ':TSUpdate',
+  --    -- main = 'nvim-treesitter.configs', -- Sets main module to use for opts
+  --    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
+  --    opts = {
+  --      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
+  --      -- Autoinstall languages that are not installed
+  --      auto_install = true,
+  --      ignore_install = { 'org' },
+  --      highlight = {
+  --        enable = true,
+  --        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
+  --        --  If you are experiencing weird indenting issues, add the language to
+  --        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
+  --        additional_vim_regex_highlighting = { 'ruby' },
+  --      },
+  --      indent = { enable = true, disable = { 'ruby' } },
+  --    },
+  --    -- There are additional nvim-treesitter modules that you can use to interact
+  --    -- with nvim-treesitter. You should go explore a few and see what interests you:
+  --    --
+  --    --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
+  --    --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
+  --    --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
+  --  },
+  -- {
+  --   'nvim-orgmode/orgmode',
+  --   event = 'VeryLazy',
+  --   ft = { 'org' },
+  --   config = function()
+  --     -- Setup orgmode
+  --     ---@diagnostic disable-next-line: missing-fields
+  --     require('orgmode').setup {
+  --       org_agenda_files = '~/orgfiles/**/*',
+  --       org_default_notes_file = '~/orgfiles/refile.org',
+  --       org_startup_folded = 'content',
+  --       org_capture_templates = {
+  --         t = {
+  --           description = 'Todo',
+  --           template = '* TODO %?\n%U',
+  --           target = '~/orgfiles/1-inbox.org',
+  --         },
+  --         l = {
+  --           description = 'Link',
+  --           template = '* %?\n%U\n  [[%x]]',
+  --           target = '~/orgfiles/1-inbox.org',
+  --         },
+  --       },
+  --       org_todo_keywords = { 'TODO(t)', 'NEXT(n)', 'WAITING(w)', 'PROJECT(p)', '|', 'DONE(d)', 'CANCELLED(c)', 'PROJECT_DONE(o)' },
+  --       org_hide_emphasis_markers = true,
+  --       org_agenda_todo_ignore_scheduled = 'future',
+  --       org_todo_repeat_to_state = 'NEXT',
+  --       org_log_into_drawer = 'LOGBOOK',
+  --       org_agenda_custom_commands = {
+  --         n = {
+  --           description = 'Seuraavat',
+  --           types = require 'orgmode_agenda_commands',
+  --         },
+  --       },
+  --     }
 
-      -- Add/delete/replace surroundings (brackets, quotes, etc.)
-      --
-      -- - saiw) - [S]urround [A]dd [I]nner [W]ord [)]Paren
-      -- - sd'   - [S]urround [D]elete [']quotes
-      -- - sr)'  - [S]urround [R]eplace [)] [']
-      require('mini.surround').setup()
-
-      -- Simple and easy statusline.
-      --  You could remove this setup call if you don't like it,
-      --  and try some other statusline plugin
-      local statusline = require 'mini.statusline'
-      -- set use_icons to true if you have a Nerd Font
-      statusline.setup { use_icons = vim.g.have_nerd_font }
-
-      -- You can configure sections in the statusline by overriding their
-      -- default behavior. For example, here we set the section for
-      -- cursor location to LINE:COLUMN
-      ---@diagnostic disable-next-line: duplicate-set-field
-      statusline.section_location = function()
-        return '%2l:%-2v'
-      end
-
-      -- ... and there is more!
-      --  Check out: https://github.com/echasnovski/mini.nvim
-    end,
-  },
-  { -- Highlight, edit, and navigate code
-    'nvim-treesitter/nvim-treesitter',
-    branch = 'main',
-    build = ':TSUpdate',
-    -- main = 'nvim-treesitter.configs', -- Sets main module to use for opts
-    -- [[ Configure Treesitter ]] See `:help nvim-treesitter`
-    opts = {
-      ensure_installed = { 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' },
-      -- Autoinstall languages that are not installed
-      auto_install = true,
-      ignore_install = { 'org' },
-      highlight = {
-        enable = true,
-        -- Some languages depend on vim's regex highlighting system (such as Ruby) for indent rules.
-        --  If you are experiencing weird indenting issues, add the language to
-        --  the list of additional_vim_regex_highlighting and disabled languages for indent.
-        additional_vim_regex_highlighting = { 'ruby' },
-      },
-      indent = { enable = true, disable = { 'ruby' } },
-    },
-    -- There are additional nvim-treesitter modules that you can use to interact
-    -- with nvim-treesitter. You should go explore a few and see what interests you:
-    --
-    --    - Incremental selection: Included, see `:help nvim-treesitter-incremental-selection-mod`
-    --    - Show your current context: https://github.com/nvim-treesitter/nvim-treesitter-context
-    --    - Treesitter + textobjects: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
-  },
-  {
-    'nvim-orgmode/orgmode',
-    event = 'VeryLazy',
-    ft = { 'org' },
-    config = function()
-      -- Setup orgmode
-      ---@diagnostic disable-next-line: missing-fields
-      require('orgmode').setup {
-        org_agenda_files = '~/orgfiles/**/*',
-        org_default_notes_file = '~/orgfiles/refile.org',
-        org_startup_folded = 'content',
-        org_capture_templates = {
-          t = {
-            description = 'Todo',
-            template = '* TODO %?',
-            target = '~/orgfiles/inbox.org',
-          },
-          l = {
-            description = 'Link',
-            template = '* %?\n  [[%x]]',
-            target = '~/orgfiles/inbox.org',
-          },
-        },
-        org_todo_keywords = { 'TODO(t)', 'NEXT(n)', 'WAITING(w)', 'PROJECT(p)', '|', 'DONE(d)', 'CANCELLED(c)', 'PROJECT_DONE(o)' },
-        org_hide_emphasis_markers = true,
-        org_agenda_custom_commands = {
-          n = {
-            description = 'Seuraavat',
-            types = require 'orgmode_agenda_commands',
-          },
-        },
-      }
-
-      -- NOTE: If you are using nvim-treesitter with ~ensure_installed = "all"~ option
-      -- add ~org~ to ignore_install
-      -- require('nvim-treesitter.configs').setup({
-      --   ensure_installed = 'all',
-      --   ignore_install = { 'org' },
-      -- })
-    end,
-  },
-  {
-    'nvim-orgmode/org-bullets.nvim',
-    event = 'VeryLazy',
-    config = function()
-      require('org-bullets').setup()
-    end,
-  },
-  {
-    'chipsenkbeil/org-roam.nvim',
-    dependencies = {
-      {
-        'nvim-orgmode/orgmode',
-      },
-    },
-    config = function()
-      require('org-roam').setup {
-        directory = '~/orgroamfiles',
-        -- optional
-        org_files = {
-          '~/orgfiles',
-        },
-      }
-    end,
-  },
+  --     -- NOTE: If you are using nvim-treesitter with ~ensure_installed = "all"~ option
+  --     -- add ~org~ to ignore_install
+  --     -- require('nvim-treesitter.configs').setup({
+  --     --   ensure_installed = 'all',
+  --     --   ignore_install = { 'org' },
+  --     -- })
+  --   end,
+  -- },
+  --  {
+  --    'nvim-orgmode/org-bullets.nvim',
+  --    event = 'VeryLazy',
+  --    config = function()
+  --      require('org-bullets').setup()
+  --    end,
+  --  },
+  --  {
+  --    'chipsenkbeil/org-roam.nvim',
+  --    dependencies = {
+  --      {
+  --        'nvim-orgmode/orgmode',
+  --      },
+  --    },
+  --    config = function()
+  --      require('org-roam').setup {
+  --        directory = '~/orgroamfiles',
+  --        -- optional
+  --        org_files = {
+  --          '~/orgfiles',
+  --        },
+  --      }
+  --    end,
+  --  },
   { 'github/copilot.vim', enabled = false },
   {
     'olimorris/codecompanion.nvim',
@@ -725,23 +728,23 @@ require('lazy').setup({
       'nvim-treesitter/nvim-treesitter',
     },
   },
-  {
-    'alexghergh/nvim-tmux-navigation',
-    config = function()
-      local nvim_tmux_nav = require 'nvim-tmux-navigation'
-
-      nvim_tmux_nav.setup {
-        disable_when_zoomed = true, -- defaults to false
-      }
-
-      vim.keymap.set('n', '<C-h>', nvim_tmux_nav.NvimTmuxNavigateLeft)
-      vim.keymap.set('n', '<C-j>', nvim_tmux_nav.NvimTmuxNavigateDown)
-      vim.keymap.set('n', '<C-k>', nvim_tmux_nav.NvimTmuxNavigateUp)
-      vim.keymap.set('n', '<C-l>', nvim_tmux_nav.NvimTmuxNavigateRight)
-      vim.keymap.set('n', '<C-\\>', nvim_tmux_nav.NvimTmuxNavigateLastActive)
-      vim.keymap.set('n', '<C-Space>', nvim_tmux_nav.NvimTmuxNavigateNext)
-    end,
-  },
+  --  {
+  --    'alexghergh/nvim-tmux-navigation',
+  --    config = function()
+  --      local nvim_tmux_nav = require 'nvim-tmux-navigation'
+  --
+  --      nvim_tmux_nav.setup {
+  --        disable_when_zoomed = true, -- defaults to false
+  --      }
+  --
+  --      vim.keymap.set('n', '<C-h>', nvim_tmux_nav.NvimTmuxNavigateLeft)
+  --      vim.keymap.set('n', '<C-j>', nvim_tmux_nav.NvimTmuxNavigateDown)
+  --      vim.keymap.set('n', '<C-k>', nvim_tmux_nav.NvimTmuxNavigateUp)
+  --      vim.keymap.set('n', '<C-l>', nvim_tmux_nav.NvimTmuxNavigateRight)
+  --      vim.keymap.set('n', '<C-\\>', nvim_tmux_nav.NvimTmuxNavigateLastActive)
+  --      vim.keymap.set('n', '<C-Space>', nvim_tmux_nav.NvimTmuxNavigateNext)
+  --    end,
+  --  },
 
   -- The following comments only work if you have downloaded the kickstart repo, not just copy pasted the
   -- init.lua. If you want these files, they are in the repository, so you can just download them and

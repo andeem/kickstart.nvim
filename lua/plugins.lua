@@ -9,3 +9,8 @@ require 'plugins.conform'
 require 'plugins.blink-cmp'
 
 require 'plugins.lspconfig'
+require 'plugins.mini'
+require 'plugins.treesitter'
+require 'plugins.codecompanion'
+require 'plugins.orgmode'
+require 'plugins.tmux-navigation'

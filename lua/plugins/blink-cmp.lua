@@ -60,13 +60,28 @@ require('blink.cmp').setup {
   },
 
   sources = {
-    default = { 'lazydev', 'lsp', 'path', 'snippets' },
+    default = { 'lazydev', 'lsp', 'path', 'snippets', 'orgmode' },
+    per_filetype = {
+      org = { 'orgmode' },
+      codecompanion = { 'codecompanion' },
+      codecompanion_input = { 'codecompanion' },
+    },
     providers = {
       lazydev = {
         name = 'LazyDev',
         module = 'lazydev.integrations.blink',
         -- make lazydev completions top priority (see `:h blink.cmp`)
         score_offset = 100,
+      },
+      orgmode = {
+        name = 'Orgmode',
+        module = 'orgmode.org.autocompletion.blink',
+        fallbacks = { 'buffer' },
+      },
+      codecompanion = {
+        name = 'CodeCompanion',
+        module = 'codecompanion.providers.completion.blink',
+        score_offset = 10,
       },
     },
   },

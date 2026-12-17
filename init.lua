@@ -90,21 +90,15 @@ require 'keymaps'
 
 require 'autocommands'
 
-require 'lazy-bootstrap'
+--require 'lazy-bootstrap'
 
-require 'lazy-plugins'
+--require 'lazy-plugins'
 
 require 'pack'
 
 require 'plugins'
 
-vim.diagnostic.config {
-  virtual_text = true,
-}
-
--- Show line diagnostics automatically in hover window
--- vim.o.updatetime = 250
--- vim.cmd [[autocmd CursorHold,CursorHoldI * lua vim.diagnostic.open_float(nil, {focus=false})]]
+vim.o.updatetime = 250
 
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et
